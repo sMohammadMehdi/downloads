@@ -52,7 +52,11 @@ def safe_asset_url(value: object) -> str | None:
         parsed = urlparse(value)
     except ValueError:
         return None
-    if parsed.scheme != "https" or parsed.hostname != "github.com":
+    try:
+        port = parsed.port
+    except ValueError:
+        return None
+    if parsed.scheme != "https" or parsed.hostname != "github.com" or port not in (None, 443):
         return None
     if parsed.username or parsed.password or not parsed.path.startswith("/"):
         return None
