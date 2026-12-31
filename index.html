@@ -55,8 +55,11 @@ a{color:var(--accent)}
 .file-name:hover{color:var(--accent)}
 .file-meta{color:var(--muted);font-size:.72rem;direction:rtl}
 .file-row button,.primary-sha{margin:0;white-space:nowrap;font-size:.72rem}
-.primary-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.primary-actions .btn{flex:1}
+.primary-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin-top:14px}
+.primary-info{display:grid;gap:2px;min-width:0}
+.primary-name{direction:ltr;text-align:left;overflow-wrap:anywhere;color:var(--ink);font-size:.82rem;font-weight:700}
+.primary-meta{color:var(--muted);font-size:.72rem}
+.primary-actions .btn{margin:0;min-width:88px;padding-inline:12px}
 .file-row:hover{border-color:var(--accent-2)}
 button{font:inherit;font-size:.78rem;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;cursor:pointer;padding:5px 10px;margin-top:8px}
 button:hover{border-color:var(--accent);color:var(--accent)}
@@ -189,7 +192,9 @@ function files(r, box) {
   const main = wanted && list.find(f => wanted.test(f.name));
   if (main) {
     const actions = el('div', '', 'primary-actions');
-    actions.append(link(main, 'btn', 'دانلود · ' + size(main.size)));
+    const info = el('div', '', 'primary-info');
+    info.append(el('span', main.name, 'primary-name'), el('span', size(main.size) + ' · ' + main.download_count + ' دانلود', 'primary-meta'));
+    actions.append(info, link(main, 'btn', 'دانلود'));
     if (main.digest) {
       const b = el('button', 'کپی SHA-256');
       b.className = 'primary-sha';
