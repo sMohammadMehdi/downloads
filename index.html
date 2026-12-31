@@ -7,49 +7,119 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>دانلودها</title>
 <style>
-:root{--bg:#fafaf7;--card:#fff;--fg:#15151a;--mute:#696974;--line:#e6e5df;--acc:#4f46e5;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0c0c10;--card:#14141a;--fg:#ececf2;--mute:#9a9aa8;--line:#26262f;--acc:#9d97ff;--on:#0c0c10}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.9 system-ui,"Segoe UI",Tahoma,sans-serif}
-.wrap{max-width:960px;margin:auto;padding:0 20px}
-header{position:relative;overflow:hidden;padding:88px 0 56px;text-align:center}
-.orb{position:absolute;inset:-40% 0 auto;height:520px;background:radial-gradient(closest-side,var(--acc),transparent);opacity:.18;animation:float 12s ease-in-out infinite alternate;pointer-events:none}
-@keyframes float{to{transform:translate(8%,8%) scale(1.15)}}
-h1{position:relative;margin:0;font-size:clamp(2.2rem,8vw,4rem);line-height:1.35}
-h1 b{color:var(--acc)}
-header p{position:relative;color:var(--mute);margin:12px auto 28px;max-width:30em}
-input{position:relative;width:min(420px,100%);padding:13px 22px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;align-items:start;padding-bottom:64px}
-article{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s}
-article:hover{transform:translateY(-3px);border-color:var(--acc)}
-.head{display:flex;gap:14px;align-items:center}
-.icon{flex:none;width:48px;height:48px;border-radius:14px;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:1.4rem;font-weight:700}
-h2{margin:0;font-size:1.15rem;overflow-wrap:anywhere}
-small{color:var(--mute)}
-.body{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto;color:var(--mute)}
-a{color:var(--acc)}
-.btn{display:block;text-align:center;background:var(--acc);color:var(--on);border-radius:12px;padding:11px;margin-top:16px;text-decoration:none;font-weight:700}
-.file{display:block;margin-top:8px;overflow-wrap:anywhere;direction:ltr;text-align:right}
-button{font:inherit;font-size:.8rem;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;cursor:pointer;margin-top:8px}
-details{margin-top:14px}summary{cursor:pointer;color:var(--mute)}
-.state{grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed var(--line);border-radius:20px}
-.state h2{font-size:1.5rem}
-footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--mute)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{color-scheme:light dark;--bg:#f5f4ef;--surface:#fff;--surface-2:#f0efe9;--ink:#20221f;--muted:#777a72;--line:#e4e3db;--accent:#5d6045;--accent-2:#a9ad85;--on-accent:#fff;--shadow:0 24px 70px rgba(37,39,29,.09)}
+@media(prefers-color-scheme:dark){:root{--bg:#11130f;--surface:#191c17;--surface-2:#20241d;--ink:#f0f1e9;--muted:#a2a697;--line:#30352b;--accent:#c0c69a;--accent-2:#6f7855;--on-accent:#171a13;--shadow:0 24px 70px rgba(0,0,0,.24)}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,"Segoe UI",Tahoma,sans-serif}
+.wrap{width:min(1120px,100% - 48px);margin-inline:auto}
+.topline{height:5px;background:linear-gradient(90deg,var(--accent-2),var(--accent),var(--accent-2))}
+header{position:relative;isolation:isolate;overflow:hidden;padding:clamp(54px,8vw,108px) 0 64px}
+header:before{content:"";position:absolute;z-index:-1;width:560px;height:560px;left:-210px;top:-260px;border:1px solid var(--line);border-radius:50%;box-shadow:0 0 0 42px color-mix(in srgb,var(--accent) 4%,transparent),0 0 0 90px color-mix(in srgb,var(--accent) 3%,transparent)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:center;gap:clamp(28px,6vw,80px)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.08em}
+.eyebrow:before{content:"";width:26px;height:1px;background:var(--accent)}
+h1{margin:18px 0 16px;font-size:clamp(2.5rem,6.6vw,5.25rem);line-height:1.22;letter-spacing:-.055em;font-weight:850}
+h1 span{display:block;color:var(--accent)}
+.lead{max-width:34rem;margin:0;color:var(--muted);font-size:clamp(1rem,1.5vw,1.12rem)}
+.hero-note{display:flex;align-items:center;gap:10px;margin-top:30px;color:var(--muted);font-size:.83rem}
+.hero-note svg{width:18px;height:18px;color:var(--accent)}
+.art{position:relative;min-height:320px;display:grid;place-items:center}
+.art:before{content:"";position:absolute;width:min(78%,330px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent-2) 28%,transparent),transparent 68%)}
+.art svg{position:relative;width:min(100%,430px);height:auto;overflow:visible;filter:drop-shadow(0 26px 26px rgba(0,0,0,.10));animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+main{padding-bottom:72px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:0 0 22px;padding-top:18px;border-top:1px solid var(--line)}
+.section-head h2{margin:0;font-size:1.05rem;letter-spacing:-.02em}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:.84rem}
+#q{width:min(340px,100%);padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:.9rem;outline:none}
+#q:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:stretch}
+article{min-width:0;padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow);transition:transform .25s,border-color .25s}
+article:hover{transform:translateY(-3px);border-color:var(--accent-2)}
+.head{display:flex;gap:14px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.icon{flex:none;width:54px;height:54px;display:grid;place-items:center;border:1px solid var(--line);border-radius:17px;background:var(--surface-2);color:var(--accent)}
+.icon svg{width:31px;height:31px}
+h2{margin:0;font-size:1.14rem;line-height:1.5;overflow-wrap:anywhere}
+small{display:inline-block;margin-top:3px;color:var(--muted);font-size:.77rem}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto;color:var(--muted);font-size:.9rem}
+a{color:var(--accent)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;text-align:center;background:var(--accent);color:var(--on-accent);border-radius:13px;padding:10px 16px;margin-top:17px;text-decoration:none;font-weight:750;transition:filter .2s,transform .2s}
+.btn:after{content:"↓";font-size:1.15rem}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.file{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);overflow-wrap:anywhere;direction:ltr;text-align:left;text-decoration:none;font-size:.82rem}
+.file:hover{border-color:var(--accent-2)}
+button{font:inherit;font-size:.78rem;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;cursor:pointer;padding:5px 10px;margin-top:8px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+details{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+summary{cursor:pointer;color:var(--muted);font-size:.85rem;font-weight:650}
+.state{position:relative;isolation:isolate;grid-column:1/-1;overflow:hidden;text-align:center;padding:clamp(44px,8vw,88px) 22px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,var(--surface),var(--surface-2))}
+.state:before,.state:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;border:1px solid var(--line);border-radius:50%;opacity:.8}
+.state:before{top:-125px;right:-60px;box-shadow:0 0 0 22px color-mix(in srgb,var(--accent) 4%,transparent),0 0 0 48px color-mix(in srgb,var(--accent) 3%,transparent)}
+.state:after{bottom:-145px;left:-70px}
+.state h2{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.035em}
+.state p{max-width:32rem;margin:8px auto 0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;text-align:center;color:var(--muted);font-size:.8rem}
+footer a{margin-inline-start:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.wrap{width:min(100% - 36px,600px)}header{padding-top:48px}.hero{grid-template-columns:1fr;gap:16px}.hero-copy{text-align:center}.eyebrow{justify-content:center}.lead{margin-inline:auto}.hero-note{justify-content:center;margin-top:20px}.art{min-height:210px;max-height:260px}.art svg{width:min(88%,340px)}.section-head{align-items:stretch;flex-direction:column;gap:12px}#q{width:100%}}
+@media(max-width:420px){.wrap{width:calc(100% - 28px)}header{padding-bottom:42px}.art{min-height:180px;max-height:210px}article{padding:18px;border-radius:18px}.icon{width:48px;height:48px;border-radius:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body><div class="topline" aria-hidden="true"></div>
 <header>
-<div class="orb" aria-hidden="true"></div>
-<div class="wrap">
-<h1>ساخته‌های من،<br><b>آماده‌ی دانلود</b></h1>
-<p>برنامه‌ها و فایل‌هایی که می‌سازم؛ رایگان و با لینک مستقیم.</p>
-<input id="q" type="search" placeholder="جست‌وجو..." aria-label="جست‌وجو" hidden>
-</div>
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <div class="eyebrow">کتابخانه‌ی نرم‌افزارها</div>
+      <h1>ابزارهای کوچک،<span>کارهای بزرگ.</span></h1>
+      <p class="lead">ساخته‌هایی برای ساده‌تر کردن کارهای روزمره؛ با دسترسی مستقیم به نسخه‌ها و فایل‌های هر برنامه.</p>
+      <div class="hero-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-2.8 7.4-7 9-4.2-1.6-7-4.7-7-9V6l7-2.5Z"/><path d="m8.7 12 2.1 2.1 4.6-4.7"/></svg>
+        رایگان، مستقیم و بدون واسطه
+      </div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 440 360" role="img" aria-label="تصویر انتزاعی پنجره‌ی یک برنامه و بسته‌ی دانلود">
+        <defs>
+          <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9ad85"/><stop offset="1" stop-color="#5d6045"/></linearGradient>
+          <linearGradient id="paper" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff" stop-opacity=".98"/><stop offset="1" stop-color="#dfe2d1" stop-opacity=".94"/></linearGradient>
+        </defs>
+        <circle cx="224" cy="177" r="142" fill="none" stroke="var(--accent-2)" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="3 8"/>
+        <circle cx="224" cy="177" r="118" fill="none" stroke="var(--accent-2)" stroke-opacity=".22"/>
+        <g transform="translate(74 54) rotate(-7 145 120)">
+          <rect x="18" y="24" width="270" height="210" rx="22" fill="var(--ink)" opacity=".10"/>
+          <rect x="8" y="12" width="270" height="210" rx="22" fill="url(#paper)" stroke="var(--accent-2)" stroke-opacity=".6"/>
+          <path d="M8 34a22 22 0 0 1 22-22h226a22 22 0 0 1 22 22v18H8Z" fill="url(#panel)"/>
+          <circle cx="29" cy="33" r="4" fill="#fff" opacity=".9"/><circle cx="44" cy="33" r="4" fill="#fff" opacity=".65"/><circle cx="59" cy="33" r="4" fill="#fff" opacity=".4"/>
+          <rect x="31" y="77" width="92" height="10" rx="5" fill="#5d6045" opacity=".75"/>
+          <rect x="31" y="99" width="190" height="7" rx="3.5" fill="#8a8d7e" opacity=".35"/>
+          <rect x="31" y="115" width="156" height="7" rx="3.5" fill="#8a8d7e" opacity=".25"/>
+          <rect x="31" y="151" width="104" height="35" rx="10" fill="#5d6045"/>
+          <path d="M83 160v15m-6-6 6 6 6-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(250 174)">
+          <path d="M0 26 58 0l58 26-58 28Z" fill="#c6cba8"/>
+          <path d="M0 26v77l58 31V54Z" fill="#858d66"/>
+          <path d="M116 26v77l-58 31V54Z" fill="#5d6045"/>
+          <path d="M58 54v80" stroke="#e9ebdd" stroke-width="2" opacity=".8"/>
+          <path d="M58 17v50m-12-12 12 12 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <circle cx="350" cy="67" r="7" fill="var(--accent-2)"/><circle cx="83" cy="278" r="5" fill="var(--accent)"/>
+        <path d="m330 278 8 8 16-18" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
 </header>
-<main class="wrap"><div id="list" aria-live="polite"></div></main>
-<footer>میزبانی روی GitHub <span id="repo"></span></footer>
+<main class="wrap">
+  <div class="section-head">
+    <div><h2>فهرست دانلودها</h2><p>آخرین نسخه‌ها و فایل‌های در دسترس</p></div>
+    <input id="q" type="search" placeholder="جست‌وجو در برنامه‌ها..." aria-label="جست‌وجو" hidden>
+  </div>
+  <div id="list" aria-live="polite"></div>
+</main>
+<footer><div class="wrap">ساخته‌شده با دقت؛ میزبانی روی GitHub <span id="repo"></span></div></footer>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => {
@@ -92,7 +162,20 @@ function card(name, [latest, ...older]) {
   const a = el('article');
   const head = el('div', '', 'head'), title = el('div');
   title.append(el('h2', name), el('small', latest.tag_name + ' · ' + day(latest.published_at) + (latest.prerelease ? ' · آزمایشی' : '')));
-  head.append(el('div', Array.from(name)[0].toUpperCase(), 'icon'), title);
+  const icon = el('div', '', 'icon');
+  const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  mark.setAttribute('viewBox', '0 0 32 32');
+  mark.setAttribute('fill', 'none');
+  mark.setAttribute('stroke', 'currentColor');
+  mark.setAttribute('stroke-width', '1.7');
+  mark.setAttribute('stroke-linecap', 'round');
+  mark.setAttribute('stroke-linejoin', 'round');
+  const glyph = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  glyph.setAttribute('d', 'M7 9.5 16 5l9 4.5v13L16 27l-9-4.5v-13Z M7 9.5l9 5 9-5 M16 14.5V27');
+  mark.append(glyph);
+  mark.setAttribute('aria-hidden', 'true');
+  icon.append(mark);
+  head.append(icon, title);
   a.append(head);
   if (latest.body) a.append(el('p', latest.body, 'body'));
   files(latest, a);
