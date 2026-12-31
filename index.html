@@ -3,71 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="دانلود برنامه‌ها و فایل‌ها، رایگان و مستقیم">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>دانلودها</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--fg:#16181d;--mute:#667;--line:#e3e5ea;--acc:#2563eb}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b22;--fg:#e9ebf0;--mute:#9aa;--line:#2a2e38;--acc:#60a5fa}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 system-ui,Tahoma,sans-serif}
-main{max-width:720px;margin:auto;padding:20px}
-input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
-article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
-h2{margin:0;font-size:1.1rem}
+:root{--bg:#fafaf7;--card:#fff;--fg:#15151a;--mute:#696974;--line:#e6e5df;--acc:#4f46e5;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c10;--card:#14141a;--fg:#ececf2;--mute:#9a9aa8;--line:#26262f;--acc:#9d97ff;--on:#0c0c10}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.9 system-ui,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:960px;margin:auto;padding:0 20px}
+header{position:relative;overflow:hidden;padding:88px 0 56px;text-align:center}
+.orb{position:absolute;inset:-40% 0 auto;height:520px;background:radial-gradient(closest-side,var(--acc),transparent);opacity:.18;animation:float 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes float{to{transform:translate(8%,8%) scale(1.15)}}
+h1{position:relative;margin:0;font-size:clamp(2.2rem,8vw,4rem);line-height:1.35}
+h1 b{color:var(--acc)}
+header p{position:relative;color:var(--mute);margin:12px auto 28px;max-width:30em}
+input{position:relative;width:min(420px,100%);padding:13px 22px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;align-items:start;padding-bottom:64px}
+article{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s}
+article:hover{transform:translateY(-3px);border-color:var(--acc)}
+.head{display:flex;gap:14px;align-items:center}
+.icon{flex:none;width:48px;height:48px;border-radius:14px;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:1.4rem;font-weight:700}
+h2{margin:0;font-size:1.15rem;overflow-wrap:anywhere}
 small{color:var(--mute)}
-p{white-space:pre-wrap;overflow-wrap:anywhere}
-a.f{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;color:var(--acc);text-decoration:none}
-a.f span:first-child{direction:ltr;overflow-wrap:anywhere}
-a.f small{white-space:nowrap}
-code{display:block;direction:ltr;font-size:11px;color:var(--mute);overflow-wrap:anywhere}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto;color:var(--mute)}
+a{color:var(--acc)}
+.btn{display:block;text-align:center;background:var(--acc);color:var(--on);border-radius:12px;padding:11px;margin-top:16px;text-decoration:none;font-weight:700}
+.file{display:block;margin-top:8px;overflow-wrap:anywhere;direction:ltr;text-align:right}
+button{font:inherit;font-size:.8rem;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;cursor:pointer;margin-top:8px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--mute)}
+.state{grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed var(--line);border-radius:20px}
+.state h2{font-size:1.5rem}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--mute)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<h1>دانلودها</h1>
-<input id="q" type="search" placeholder="جست‌وجو...">
-<div id="list">در حال بارگذاری...</div>
-</main>
+<header>
+<div class="orb" aria-hidden="true"></div>
+<div class="wrap">
+<h1>ساخته‌های من،<br><b>آماده‌ی دانلود</b></h1>
+<p>برنامه‌ها و فایل‌هایی که می‌سازم؛ رایگان و با لینک مستقیم.</p>
+<input id="q" type="search" placeholder="جست‌وجو..." aria-label="جست‌وجو" hidden>
+</div>
+</header>
+<main class="wrap"><div id="list" aria-live="polite"></div></main>
+<footer>میزبانی روی GitHub <span id="repo"></span></footer>
 <script>
-const list = document.getElementById('list');
+const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => {
   const e = document.createElement(tag);
   if (text) e.textContent = text;
   if (cls) e.className = cls;
   return e;
 };
-const size = b => b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const size = b => '\u2066' + (b < 1048576 ? Math.ceil(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB') + '\u2069';
+const day = d => new Date(d).toLocaleDateString('fa-IR');
 
-function card(r) {
+const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
+const releasesUrl = owner && `https://github.com/${owner}/${location.pathname.split('/')[1] || location.hostname}/releases`;
+if (releasesUrl) { const a = el('a', 'همه‌ی نسخه‌ها'); a.href = releasesUrl; $('repo').append('· ', a); }
+
+const ua = navigator.userAgent;
+const wanted = /Android/i.test(ua) ? /\.apk$/i : /Windows/i.test(ua) ? /\.(exe|msi|zip)$/i : null;
+
+function link(f, cls, label) {
+  const a = el('a', label, cls);
+  a.href = f.browser_download_url;
+  return a;
+}
+function files(r, box) {
+  const list = (r.assets || []).filter(f => f.browser_download_url.startsWith('https://'));
+  if (!list.length) return box.append(el('p', 'هنوز فایلی ندارد.', 'body'));
+  const main = wanted && list.find(f => wanted.test(f.name));
+  if (main) box.append(link(main, 'btn', 'دانلود · ' + size(main.size)));
+  for (const f of list) {
+    box.append(link(f, 'file', f.name), el('small', size(f.size) + ' · ' + f.download_count + ' دانلود'));
+    if (f.digest) {
+      const b = el('button', 'کپی SHA-256');
+      b.onclick = () => navigator.clipboard.writeText(f.digest.replace('sha256:', ''))
+        .then(() => b.textContent = 'کپی شد', () => b.textContent = f.digest);
+      box.append(el('br'), b);
+    }
+  }
+}
+function card(name, [latest, ...older]) {
   const a = el('article');
-  a.append(el('h2', r.name || r.tag_name),
-    el('small', r.tag_name + ' · ' + new Date(r.published_at).toLocaleDateString('fa-IR')));
-  if (r.body) a.append(el('p', r.body));
-  for (const f of r.assets) {
-    if (!f.browser_download_url.startsWith('https://')) continue;
-    const l = el('a', '', 'f');
-    l.href = f.browser_download_url;
-    l.append(el('span', f.name), el('small', size(f.size) + ' · ' + f.download_count + ' دانلود'));
-    a.append(l);
-    if (f.digest) a.append(el('code', f.digest));
+  const head = el('div', '', 'head'), title = el('div');
+  title.append(el('h2', name), el('small', latest.tag_name + ' · ' + day(latest.published_at) + (latest.prerelease ? ' · آزمایشی' : '')));
+  head.append(el('div', Array.from(name)[0].toUpperCase(), 'icon'), title);
+  a.append(head);
+  if (latest.body) a.append(el('p', latest.body, 'body'));
+  files(latest, a);
+  if (older.length) {
+    const d = el('details');
+    d.append(el('summary', 'نسخه‌های قبلی'));
+    for (const r of older) { d.append(el('p', r.tag_name + ' · ' + day(r.published_at))); files(r, d); }
+    a.append(d);
   }
   return a;
 }
-
+function state(title, text) {
+  const s = el('div', '', 'state');
+  s.append(el('h2', title), el('p', text));
+  $('list').replaceChildren(s);
+  return s;
+}
+function render(data) {
+  // tags like app-v1.2 are grouped by "app"; a stable version is listed before a prerelease
+  const groups = new Map();
+  data.filter(r => !r.draft)
+    .sort((a, b) => !!a.prerelease - !!b.prerelease || Date.parse(b.published_at) - Date.parse(a.published_at))
+    .forEach(r => {
+      const m = r.tag_name.match(/^(.+)-v\d[\w.+-]*$/i);
+      const key = m ? m[1] : r.tag_name;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    });
+  if (!groups.size) return state('به‌زودی', 'اولین برنامه در راه است.');
+  const items = [...groups]
+    .sort(([, a], [, b]) => Date.parse(b[0].published_at) - Date.parse(a[0].published_at))
+    .map(([key, rs]) => {
+      const name = /-v\d/i.test(rs[0].tag_name) ? key : rs[0].name || key;
+      return { node: card(name, rs), text: [name, ...rs.flatMap(r => [r.tag_name, r.name, r.body, ...(r.assets || []).map(f => f.name)])].join(' ').toLowerCase() };
+    });
+  const none = el('div', 'چیزی پیدا نشد.', 'state');
+  none.hidden = true;
+  $('list').replaceChildren(...items.map(i => i.node), none);
+  $('q').hidden = false;
+  $('q').oninput = e => {
+    const q = e.target.value.trim().toLowerCase();
+    items.forEach(i => i.node.hidden = !i.text.includes(q));
+    none.hidden = items.some(i => !i.node.hidden);
+  };
+}
+state('در حال بارگذاری…', '');
 fetch('releases.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(data => {
-    const items = data.filter(r => !r.draft).map(r => ({
-      node: card(r),
-      text: [r.name, r.tag_name, r.body, ...r.assets.map(f => f.name)].join(' ').toLowerCase()
-    }));
-    list.replaceChildren(...items.map(i => i.node));
-    if (!items.length) list.textContent = 'هنوز چیزی منتشر نشده.';
-    document.getElementById('q').oninput = e => {
-      const q = e.target.value.trim().toLowerCase();
-      items.forEach(i => i.node.hidden = !i.text.includes(q));
-    };
-  })
-  .catch(() => list.textContent = 'خطا در بارگذاری فهرست.');
+  .then(render)
+  .catch(() => {
+    const s = state('فهرست بارگذاری نشد', 'کمی بعد دوباره امتحان کن.');
+    if (releasesUrl) { const a = el('a', 'دانلود از صفحه‌ی گیت‌هاب'); a.href = releasesUrl; s.append(a); }
+  });
 </script>
 </body>
 </html>
