@@ -41,7 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir _site
-          cp index.html _site/
+          cp index.html sw.js manifest.webmanifest icon.svg _site/
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not)' | jq -s . > _site/releases.json
       - uses: actions/upload-pages-artifact@v5
         with:
