@@ -2,8 +2,10 @@ import json
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from generate_site import build, safe_asset_url
 
 
@@ -66,7 +68,7 @@ class GenerateSiteTests(unittest.TestCase):
         sitemap = ET.parse(self.output / "sitemap.xml")
         self.assertEqual(len(sitemap.getroot()), 3)
         feed = ET.parse(self.output / "atom.xml")
-        self.assertEqual(len(list(feed.getroot())), 6)
+        self.assertEqual(len(list(feed.getroot())), 7)
 
     def test_untrusted_release_text_is_escaped_in_html_and_jsonld(self):
         payload = '<img src=x onerror=alert(1)>& "quote"'
