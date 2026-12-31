@@ -92,6 +92,8 @@ class GenerateSiteTests(unittest.TestCase):
         self.assertIsNone(safe_asset_url("http://github.com/example/file.apk"))
         self.assertIsNone(safe_asset_url("https://evil.example/file.apk"))
         self.assertIsNone(safe_asset_url("https://github.com.evil.example/file.apk"))
+        self.assertIsNone(safe_asset_url("https://github.com:444/example/file.apk"))
+        self.assertIsNone(safe_asset_url("https://user@github.com/example/file.apk"))
         self.assertIsNone(safe_asset_url("javascript:alert(1)"))
         self.assertEqual(
             safe_asset_url("https://github.com/example/app/releases/download/v1/app.apk"),
