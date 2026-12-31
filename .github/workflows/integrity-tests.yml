@@ -1,0 +1,19 @@
+name: integrity-tests
+
+on:
+  pull_request:
+    branches: [chatgpt]
+  push:
+    branches: [feature/file-integrity-2026-12-31]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sha256:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run SHA-256 worker tests
+        run: node --test tests/sha256-worker.test.cjs
