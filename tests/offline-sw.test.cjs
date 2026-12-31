@@ -34,7 +34,7 @@ function harness(fetchImpl) {
   vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), context, { filename: 'sw.js' });
   return { listeners, store, cachesApi };
 }
-function request(url, mode = 'cors') { return new Request(url, { method: 'GET', mode }); }
+function request(url, mode = 'cors') { return { url, method: 'GET', mode }; }
 async function responseFor(handler, req) {
   let promise;
   handler({ request: req, respondWith(value) { promise = value; } });
@@ -83,7 +83,9 @@ test('navigation falls back to the cached app shell when offline', async () => {
     if (!online) throw new TypeError('offline');
     return new Response('shell', { status: 200 });
   });
-  await h.listeners.install({ waitUntil(p) { return p; } });
+  let installPromise;
+  h.listeners.install({ waitUntil(p) { installPromise = p; } });
+  await installPromise;
   online = false;
   const res = await responseFor(h.listeners.fetch, request('https://example.test/downloads/', 'navigate'));
   assert.equal(await res.text(), 'shell');
