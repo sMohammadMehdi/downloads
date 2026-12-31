@@ -31,3 +31,8 @@ already work with mock data: extend them, do not rewrite the data flow.
 2. HTML in a release title or body shows as plain text.
 3. Screenshots at 360px and 1280px, dark and light.
 4. Deliver as a pull request. Do not merge it.
+
+## Visual direction
+Classy and modern: generous whitespace, one accent colour, large headline,
+subtle motion. Original design; do not copy any company's brand.
+While there are no releases, the empty state is a polished "coming soon".
