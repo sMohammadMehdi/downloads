@@ -479,6 +479,7 @@ async function verifyLocalFile(file) {
     }
 
     if (run.cancelled) return;
+    if (workerFailure) throw workerFailure;
     showIntegrityStatus('محاسبه تمام شد؛ در حال مقایسه با نسخه‌های منتشرشده…');
 
     const digest = await new Promise((resolve, reject) => {
