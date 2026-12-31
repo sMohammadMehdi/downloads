@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="دانلود برنامه‌ها و فایل‌ها، رایگان و مستقیم">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>دانلودها</title>
 <style>
 :root{color-scheme:light dark;--bg:#f5f4ef;--surface:#fff;--surface-2:#f0efe9;--ink:#20221f;--muted:#777a72;--line:#e4e3db;--accent:#5d6045;--accent-2:#a9ad85;--on-accent:#fff;--shadow:0 24px 70px rgba(37,39,29,.09)}
@@ -71,6 +71,27 @@ summary{cursor:pointer;color:var(--muted);font-size:.85rem;font-weight:650}
 .state:after{bottom:-145px;left:-70px}
 .state h2{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.035em}
 .state p{max-width:32rem;margin:8px auto 0;color:var(--muted)}
+
+.integrity{margin:0 0 42px;padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+.integrity-head{display:flex;align-items:start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.integrity-head h2{font-size:1.2rem}
+.integrity-head p{max-width:42rem;margin:5px 0 0;color:var(--muted);font-size:.88rem}
+.integrity-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:132px;padding:20px;border:1px dashed var(--accent-2);border-radius:16px;background:var(--surface-2);text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.integrity-drop:hover,.integrity-drop.dragging{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface-2))}
+.integrity-drop strong{font-size:.95rem}
+.integrity-drop span{color:var(--muted);font-size:.8rem}
+.integrity-drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.integrity-progress{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;margin-top:16px}
+.integrity-progress progress{width:100%;height:9px;accent-color:var(--accent)}
+.integrity-progress span{color:var(--muted);font-size:.8rem;direction:ltr}
+.integrity-progress button{margin:0}
+.integrity-status{margin-top:14px;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.integrity-status:empty{display:none}
+.integrity-status code{display:block;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);direction:ltr;text-align:left;font-size:.75rem}
+.integrity-status strong{color:var(--ink)}
+.integrity-note{margin:14px 0 0;color:var(--muted);font-size:.75rem}
+@media(max-width:600px){.integrity{padding:18px;border-radius:18px}.integrity-head{display:block}.integrity-progress{grid-template-columns:minmax(0,1fr) auto}.integrity-progress button{grid-column:1/-1;justify-self:start}}
+
 footer{border-top:1px solid var(--line);padding:22px 0 30px;text-align:center;color:var(--muted);font-size:.8rem}
 footer a{margin-inline-start:8px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -124,6 +145,26 @@ footer a{margin-inline-start:8px}
   </div>
 </header>
 <main class="wrap">
+  <section class="integrity" aria-labelledby="integrity-title">
+    <div class="integrity-head">
+      <div>
+        <h2 id="integrity-title">فایلم سالمه؟</h2>
+        <p>فایل دانلودشده را انتخاب کن یا اینجا بینداز تا SHA-256 آن بدون آپلود و فقط روی دستگاه خودت محاسبه شود.</p>
+      </div>
+    </div>
+    <label class="integrity-drop" id="integrityDrop" for="integrityFile">
+      <input id="integrityFile" type="file">
+      <strong>فایل را اینجا رها کن یا برای انتخاب لمس کن</strong>
+      <span>پردازش تکه‌تکه انجام می‌شود؛ فایل کامل در حافظه بارگذاری نمی‌شود.</span>
+    </label>
+    <div class="integrity-progress" id="integrityProgress" hidden>
+      <progress id="integrityBar" max="100" value="0"></progress>
+      <span id="integrityPercent">0%</span>
+      <button id="integrityCancel" type="button">لغو</button>
+    </div>
+    <div class="integrity-status" id="integrityStatus" aria-live="polite"></div>
+    <p class="integrity-note">این بررسی فقط تطابق فایل با هش منتشرشده را نشان می‌دهد؛ سالم بودن هش به معنی امن یا بی‌خطر بودن نرم‌افزار نیست.</p>
+  </section>
   <div class="section-head">
     <div><h2>فهرست دانلودها</h2><p>آخرین نسخه‌ها و فایل‌های در دسترس</p></div>
     <input id="q" type="search" placeholder="جست‌وجو در برنامه‌ها..." aria-label="جست‌وجو" hidden>
@@ -247,6 +288,8 @@ function state(title, text) {
   return s;
 }
 function render(data) {
+  allReleases = data.filter(r => !r.draft);
+  releasesLoaded = true;
   // tags like app-v1.2 are grouped by "app"; a stable version is listed before a prerelease
   const groups = new Map();
   data.filter(r => !r.draft)
@@ -274,11 +317,225 @@ function render(data) {
     none.hidden = items.some(i => !i.node.hidden);
   };
 }
+
+let allReleases = [];
+let releasesLoaded = false;
+let activeIntegrity = null;
+let integrityRunId = 0;
+
+const integrityStatus = $('integrityStatus');
+const integrityProgress = $('integrityProgress');
+const integrityBar = $('integrityBar');
+const integrityPercent = $('integrityPercent');
+const integrityCancel = $('integrityCancel');
+const integrityDrop = $('integrityDrop');
+const integrityFile = $('integrityFile');
+
+function normalizedDigest(value) {
+  const digest = String(value || '').trim().replace(/^sha256:/i, '').toLowerCase();
+  return /^[a-f0-9]{64}$/.test(digest) ? digest : null;
+}
+
+function showIntegrityStatus(message, kind) {
+  integrityStatus.className = 'integrity-status' + (kind ? ' ' + kind : '');
+  integrityStatus.replaceChildren(el('span', message));
+}
+
+function showIntegrityResult(file, digest) {
+  if (!releasesLoaded) {
+    integrityStatus.replaceChildren(
+      el('strong', 'هش محاسبه شد، اما فهرست انتشارها بارگذاری نشده است.'),
+      el('span', 'تطبیق با نسخه‌های منتشرشده انجام نشد؛ پس از بارگذاری فهرست، فایل را دوباره بررسی کن.'),
+      el('code', 'SHA-256: ' + digest)
+    );
+    return;
+  }
+
+  const references = allReleases.flatMap(release =>
+    (release.assets || [])
+      .map(asset => ({
+        asset,
+        release,
+        digest: normalizedDigest(asset.digest)
+      }))
+      .filter(item => item.digest)
+  );
+  const matches = references.filter(item => item.digest === digest);
+  const sameName = references.filter(item =>
+    String(item.asset.name || '').toLowerCase() === file.name.toLowerCase()
+  );
+
+  integrityStatus.replaceChildren();
+  if (matches.length) {
+    const match = matches[0];
+    integrityStatus.append(
+      el('strong', 'تطابق پیدا شد؛ هش فایل با نسخه‌ی منتشرشده یکسان است.'),
+      el('span', ' · ' + (match.release.name || match.release.tag_name) + ' · ' + match.asset.name)
+    );
+  } else if (sameName.length) {
+    integrityStatus.append(
+      el('strong', 'هش فایل با نسخه‌ی منتشرشده‌ای که همین نام را دارد مطابقت ندارد.'),
+      el('span', 'ممکن است فایل ناقص یا تغییر کرده باشد؛ این نتیجه به‌تنهایی علت اختلاف را مشخص نمی‌کند.')
+    );
+  } else {
+    integrityStatus.append(
+      el('strong', 'هش محاسبه شد، اما تطابق مرجعی پیدا نشد.'),
+      el('span', references.length
+        ? 'در فهرست فعلی، فایل هم‌نام یا هش یکسانی وجود ندارد.'
+        : 'هنوز هش SHA-256 مرجعی در فهرست انتشارها در دسترس نیست.')
+    );
+  }
+
+  integrityStatus.append(el('code', 'SHA-256: ' + digest));
+}
+
+function cancelActiveIntegrity() {
+  if (!activeIntegrity) return;
+  activeIntegrity.cancelled = true;
+  activeIntegrity.worker.terminate();
+  activeIntegrity = null;
+}
+
+async function verifyLocalFile(file) {
+  if (!file) return;
+  cancelActiveIntegrity();
+
+  const id = ++integrityRunId;
+  let worker;
+  try {
+    worker = new Worker('sha256-worker.js');
+  } catch (error) {
+    integrityProgress.hidden = true;
+    showIntegrityStatus(error.message || 'پردازشگر هش در این مرورگر در دسترس نیست.');
+    return;
+  }
+  const run = { id, worker, cancelled: false };
+  activeIntegrity = run;
+  integrityProgress.hidden = false;
+  integrityBar.value = 0;
+  integrityPercent.textContent = '0%';
+  integrityCancel.disabled = false;
+  showIntegrityStatus('در حال آماده‌سازی فایل…');
+
+  let resolveChunk = null;
+  let rejectChunk = null;
+  let resolveDone = null;
+  let rejectDone = null;
+  let workerFailure = null;
+
+  worker.onmessage = event => {
+    const message = event.data || {};
+    if (message.id !== id) return;
+
+    if (message.type === 'chunk-processed') {
+      const percent = file.size ? Math.floor(message.processed / file.size * 100) : 100;
+      integrityBar.value = Math.min(100, percent);
+      integrityPercent.textContent = Math.min(100, percent) + '%';
+      if (resolveChunk) resolveChunk();
+      resolveChunk = null;
+      rejectChunk = null;
+    } else if (message.type === 'done') {
+      if (resolveDone) resolveDone(message.digest);
+      resolveDone = null;
+      rejectDone = null;
+    } else if (message.type === 'cancelled') {
+      if (resolveChunk) resolveChunk();
+      if (resolveDone) resolveDone(null);
+      resolveChunk = null;
+      resolveDone = null;
+      showIntegrityStatus('محاسبه لغو شد.');
+    } else if (message.type === 'error') {
+      const error = new Error(message.message || 'خطا در محاسبه‌ی هش');
+      if (rejectChunk) rejectChunk(error);
+      if (rejectDone) rejectDone(error);
+      rejectChunk = null;
+      rejectDone = null;
+    }
+  };
+
+  worker.onerror = () => {
+    const error = new Error('اجرای پردازشگر هش با خطا روبه‌رو شد.');
+    workerFailure = error;
+    if (rejectChunk) rejectChunk(error);
+    if (rejectDone) rejectDone(error);
+  };
+
+  try {
+    worker.postMessage({ type: 'start', id, totalBytes: file.size });
+    const chunkSize = 1024 * 1024;
+
+    for (let offset = 0; offset < file.size; offset += chunkSize) {
+      if (run.cancelled) return;
+      const buffer = await file.slice(offset, Math.min(offset + chunkSize, file.size)).arrayBuffer();
+      if (run.cancelled) return;
+      if (workerFailure) throw workerFailure;
+
+      const acknowledged = new Promise((resolve, reject) => {
+        resolveChunk = resolve;
+        rejectChunk = reject;
+      });
+      worker.postMessage({ type: 'chunk', id, buffer }, [buffer]);
+      await acknowledged;
+    }
+
+    if (run.cancelled) return;
+    if (workerFailure) throw workerFailure;
+    showIntegrityStatus('محاسبه تمام شد؛ در حال مقایسه با نسخه‌های منتشرشده…');
+
+    const digest = await new Promise((resolve, reject) => {
+      resolveDone = resolve;
+      rejectDone = reject;
+      worker.postMessage({ type: 'finish', id });
+    });
+
+    if (run.cancelled || !digest) return;
+    integrityBar.value = 100;
+    integrityPercent.textContent = '100%';
+    showIntegrityResult(file, digest);
+  } catch (error) {
+    if (!run.cancelled) showIntegrityStatus(error.message || 'خواندن فایل ممکن نشد.');
+  } finally {
+    worker.terminate();
+    if (activeIntegrity === run) {
+      activeIntegrity = null;
+      integrityProgress.hidden = true;
+      integrityCancel.disabled = false;
+    }
+  }
+}
+
+integrityFile.addEventListener('change', event => {
+  const file = event.target.files && event.target.files[0];
+  if (file) verifyLocalFile(file);
+  integrityFile.value = '';
+});
+
+integrityCancel.addEventListener('click', () => {
+  if (!activeIntegrity) return;
+  activeIntegrity.cancelled = true;
+  activeIntegrity.worker.postMessage({ type: 'cancel', id: activeIntegrity.id });
+  integrityCancel.disabled = true;
+  showIntegrityStatus('در حال لغو محاسبه…');
+});
+
+integrityDrop.addEventListener('dragover', event => {
+  event.preventDefault();
+  integrityDrop.classList.add('dragging');
+});
+integrityDrop.addEventListener('dragleave', () => integrityDrop.classList.remove('dragging'));
+integrityDrop.addEventListener('drop', event => {
+  event.preventDefault();
+  integrityDrop.classList.remove('dragging');
+  const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file) verifyLocalFile(file);
+});
+
 state('در حال بارگذاری…', '');
 fetch('releases.json', { cache: 'no-cache' })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(render)
   .catch(() => {
+    releasesLoaded = true;
     const s = state('فهرست بارگذاری نشد', 'کمی بعد دوباره امتحان کن.');
     if (releasesUrl) { const a = el('a', 'دانلود از صفحه‌ی گیت‌هاب'); a.href = releasesUrl; s.append(a); }
   });
