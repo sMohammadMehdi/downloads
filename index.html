@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>محصول نمونه</title>
 <style>
-:root{color-scheme:light;--bg:#f4f3ed;--paper:#fffefa;--ink:#17231e;--muted:#69756d;--line:#dfe3d9;--dark:#111a17;--dark2:#1b2923;--lime:#c8f169;--lime2:#e1f6b8;--orange:#f0a36d;--radius:26px;--shadow:0 24px 70px rgba(20,35,27,.10}
+:root{color-scheme:light;--bg:#f4f3ed;--paper:#fffefa;--ink:#17231e;--muted:#69756d;--line:#dfe3d9;--dark:#111a17;--dark2:#1b2923;--lime:#c8f169;--lime2:#e1f6b8;--orange:#f0a36d;--radius:26px;--shadow:0 24px 70px rgba(20,35,27,.10)
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,"Segoe UI",Tahoma,sans-serif}
@@ -150,7 +150,7 @@ footer{padding:28px 0;background:#111a17;color:#92a095;font-size:.75rem}
 </style>
 </head>
 <body>
-<div class="topbar"><nav class="wrap nav" aria-label="ناوبری اصلی"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">S</span><span id="brand-name">محصول نمونه</span></a><div class="nav-links"><a href="#features">ویژگی‌ها</a><a href="#preview">پیش‌نمایش</a><a href="#requirements">نیازمندی‌ها</a><a href="#faq">پرسش‌ها</a></div><a class="nav-cta" href="#download" id="nav-download">دریافت محصول</a></nav></div>
+<div class="topbar"><nav class="wrap nav" aria-label="ناوبری اصلی"><a class="brand" href="#top"><span class="brand-mark" id="brand-glyph" aria-hidden="true">S</span><span id="brand-name">محصول نمونه</span></a><div class="nav-links"><a href="#features" id="nav-features"></a><a href="#preview" id="nav-preview"></a><a href="#requirements" id="nav-requirements"></a><a href="#faq" id="nav-faq"></a></div><a class="nav-cta" href="#download" id="nav-download"></a></nav></div>
 <header class="hero" id="top"><div class="wrap hero-grid">
 <div class="hero-copy"><div class="kicker" id="hero-kicker"></div><h1 id="hero-title"></h1><p id="hero-description"></p><div class="hero-actions"><a class="button" id="hero-download" href="#download"><span id="hero-button-label"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg></a><a class="text-link" href="#features" id="hero-secondary"></a></div><div class="hero-foot" id="hero-note"></div></div>
 <div class="hero-art" aria-hidden="true"><div class="orbit"><i class="orbit-dot"></i></div><div class="product-cube"><div class="cube-face"></div><div class="cube-glyph" id="product-glyph">S</div></div><div class="float-card float-a" id="hero-float-a"></div><div class="float-card float-b" id="hero-float-b"></div></div>
@@ -168,6 +168,7 @@ footer{padding:28px 0;background:#111a17;color:#92a095;font-size:.75rem}
 const PRODUCT = {
   brand: "محصول نمونه",
   glyph: "S",
+  navigation: {features:"ویژگی‌ها",preview:"پیش‌نمایش",requirements:"نیازهای سیستم",faq:"پرسش‌ها",download:"دریافت محصول"},
   kicker: "معرفی محصول · نسخه نمایشی",
   title: ["یک تجربه‌ی", "ساده‌تر و روان‌تر."],
   description: "این متن نمونه است. در این فضا مسئله‌ای را که محصول حل می‌کند، با زبانی روشن و کوتاه توضیح دهید؛ بدون اغراق و ادعای تأییدنشده.",
@@ -228,9 +229,8 @@ const set = (id,value) => {$(id).textContent=value;};
 const safeDownload = value => {try{const u=new URL(value);return u.protocol==="https:"?u.href:null;}catch{return null;}};
 function setupDownload(id){
   const a=$(id),url=safeDownload(PRODUCT.downloadUrl);
-  a.href=url||"#download";
-  if(!url){a.setAttribute("aria-disabled","true");a.setAttribute("title","پیوند دریافت هنوز تنظیم نشده است.");}
-  else {a.removeAttribute("aria-disabled");a.target="_blank";a.rel="noopener noreferrer";}
+  if(!url){a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.setAttribute("title","پیوند دریافت هنوز تنظیم نشده است.");}
+  else {a.href=url;a.removeAttribute("aria-disabled");a.removeAttribute("title");a.target="_blank";a.rel="noopener noreferrer";}
 }
 function visual(kind,label){
   const box=make("div","","feature-visual");
@@ -248,7 +248,8 @@ function visual(kind,label){
 }
 function render(){
   document.title=PRODUCT.brand;
-  set("brand-name",PRODUCT.brand);set("product-glyph",PRODUCT.glyph);set("hero-kicker",PRODUCT.kicker);
+  set("brand-name",PRODUCT.brand);set("brand-glyph",PRODUCT.glyph);set("product-glyph",PRODUCT.glyph);set("hero-kicker",PRODUCT.kicker);
+  for(const [id,key] of [["nav-features","features"],["nav-preview","preview"],["nav-requirements","requirements"],["nav-faq","faq"],["nav-download","download"]])set(id,PRODUCT.navigation[key]);
   const h=$("hero-title");PRODUCT.title.forEach((line,i)=>h.append(make(i?"em":"span",line)));
   set("hero-description",PRODUCT.description);set("hero-button-label",PRODUCT.downloadLabel);set("hero-secondary",PRODUCT.secondaryLabel);set("hero-note",PRODUCT.heroNote);
   set("hero-float-a",PRODUCT.floatA.value);$("hero-float-a").append(make("span",PRODUCT.floatA.label));
