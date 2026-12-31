@@ -1,0 +1,27 @@
+name: offline PWA tests
+on:
+  pull_request:
+    paths:
+      - 'sw.js'
+      - 'tests/offline-sw.test.cjs'
+      - '.github/workflows/offline-tests.yml'
+  push:
+    branches: [feature/pwa-offline-2026-12-31]
+    paths:
+      - 'sw.js'
+      - 'tests/offline-sw.test.cjs'
+      - '.github/workflows/offline-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node --test tests/offline-sw.test.cjs
