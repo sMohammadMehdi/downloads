@@ -1,0 +1,22 @@
+name: static-seo-tests
+
+on:
+  pull_request:
+    branches: [chatgpt]
+  push:
+    branches: [feature/static-seo-feed-2026-12-31]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Run generator tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
