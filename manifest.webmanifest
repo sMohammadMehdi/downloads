@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "کتابخانه دانلودها",
+  "short_name": "دانلودها",
+  "description": "فهرست برنامه‌ها و نسخه‌های قابل دریافت؛ با دسترسی آفلاین به آخرین فهرست ذخیره‌شده.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4ef",
+  "theme_color": "#5d6045",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
