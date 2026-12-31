@@ -48,8 +48,16 @@ a{color:var(--accent)}
 .btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;text-align:center;background:var(--accent);color:var(--on-accent);border-radius:13px;padding:10px 16px;margin-top:17px;text-decoration:none;font-weight:750;transition:filter .2s,transform .2s}
 .btn:after{content:"↓";font-size:1.15rem}
 .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.file{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);overflow-wrap:anywhere;direction:ltr;text-align:left;text-decoration:none;font-size:.82rem}
-.file:hover{border-color:var(--accent-2)}
+.file-list{display:grid;gap:8px;margin-top:14px}
+.file-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);min-width:0}
+.file-info{display:grid;gap:2px;min-width:0}
+.file-name{direction:ltr;text-align:left;overflow-wrap:anywhere;color:var(--ink);text-decoration:none;font-size:.82rem;font-weight:650}
+.file-name:hover{color:var(--accent)}
+.file-meta{color:var(--muted);font-size:.72rem;direction:rtl}
+.file-row button,.primary-sha{margin:0;white-space:nowrap;font-size:.72rem}
+.primary-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.primary-actions .btn{flex:1}
+.file-row:hover{border-color:var(--accent-2)}
 button{font:inherit;font-size:.78rem;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:9px;cursor:pointer;padding:5px 10px;margin-top:8px}
 button:hover{border-color:var(--accent);color:var(--accent)}
 details{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
@@ -136,27 +144,67 @@ const releasesUrl = owner && `https://github.com/${owner}/${location.pathname.sp
 if (releasesUrl) { const a = el('a', 'همه‌ی نسخه‌ها'); a.href = releasesUrl; $('repo').append('· ', a); }
 
 const ua = navigator.userAgent;
-const wanted = /Android/i.test(ua) ? /\.apk$/i : /Windows/i.test(ua) ? /\.(exe|msi|zip)$/i : null;
+const wanted = /Android/i.test(ua) ? /\.apk$/i
+  : /Windows/i.test(ua) ? /\.(exe|msi|zip)$/i
+  : /Macintosh|Mac OS X/i.test(ua) ? /\.(dmg|pkg)$/i
+  : /Linux/i.test(ua) ? /\.(AppImage|deb)$/i : null;
+
+function safeAssetUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' && u.hostname === 'github.com' ? u.href : null;
+  } catch { return null; }
+}
 
 function link(f, cls, label) {
   const a = el('a', label, cls);
-  a.href = f.browser_download_url;
+  a.href = safeAssetUrl(f.browser_download_url);
+  a.rel = 'noopener noreferrer';
   return a;
 }
+function copyDigest(f, button) {
+  if (!f.digest) return;
+  button.onclick = () => navigator.clipboard.writeText(f.digest.replace(/^sha256:/i, ''))
+    .then(() => button.textContent = 'کپی شد', () => button.textContent = 'خطا');
+}
+function fileRow(f) {
+  const row = el('div', '', 'file-row');
+  const info = el('div', '', 'file-info');
+  const a = link(f, 'file-name', f.name);
+  const meta = el('span', size(f.size) + ' · ' + f.download_count + ' دانلود', 'file-meta');
+  info.append(a, meta);
+  row.append(info);
+  if (f.digest) {
+    const b = el('button', 'SHA-256');
+    b.type = 'button';
+    b.title = 'کپی هش SHA-256';
+    copyDigest(f, b);
+    row.append(b);
+  }
+  return row;
+}
 function files(r, box) {
-  const list = (r.assets || []).filter(f => f.browser_download_url.startsWith('https://'));
+  const list = (r.assets || []).filter(f => safeAssetUrl(f.browser_download_url));
   if (!list.length) return box.append(el('p', 'هنوز فایلی ندارد.', 'body'));
   const main = wanted && list.find(f => wanted.test(f.name));
-  if (main) box.append(link(main, 'btn', 'دانلود · ' + size(main.size)));
-  for (const f of list) {
-    box.append(link(f, 'file', f.name), el('small', size(f.size) + ' · ' + f.download_count + ' دانلود'));
-    if (f.digest) {
+  if (main) {
+    const actions = el('div', '', 'primary-actions');
+    actions.append(link(main, 'btn', 'دانلود · ' + size(main.size)));
+    if (main.digest) {
       const b = el('button', 'کپی SHA-256');
-      b.onclick = () => navigator.clipboard.writeText(f.digest.replace('sha256:', ''))
-        .then(() => b.textContent = 'کپی شد', () => b.textContent = f.digest);
-      box.append(el('br'), b);
+      b.className = 'primary-sha';
+      b.type = 'button';
+      copyDigest(main, b);
+      actions.append(b);
     }
+    box.append(actions);
   }
+  const rows = el('div', '', 'file-list');
+  for (const f of list) {
+    if (main && f === main) continue;
+    rows.append(fileRow(f));
+  }
+  if (rows.childNodes.length) box.append(rows);
 }
 function card(name, [latest, ...older]) {
   const a = el('article');
@@ -204,7 +252,7 @@ function render(data) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(r);
     });
-  if (!groups.size) return state('به‌زودی', 'اولین برنامه در راه است.');
+  if (!groups.size) return state('به‌زودی', 'هنوز فایلی برای دریافت منتشر نشده است.');
   const items = [...groups]
     .sort(([, a], [, b]) => Date.parse(b[0].published_at) - Date.parse(a[0].published_at))
     .map(([key, rs]) => {
