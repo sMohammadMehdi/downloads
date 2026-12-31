@@ -390,7 +390,14 @@ async function verifyLocalFile(file) {
   cancelActiveIntegrity();
 
   const id = ++integrityRunId;
-  const worker = new Worker('sha256-worker.js');
+  let worker;
+  try {
+    worker = new Worker('sha256-worker.js');
+  } catch (error) {
+    integrityProgress.hidden = true;
+    showIntegrityStatus(error.message || 'پردازشگر هش در این مرورگر در دسترس نیست.');
+    return;
+  }
   const run = { id, worker, cancelled: false };
   activeIntegrity = run;
   integrityProgress.hidden = false;
@@ -403,6 +410,7 @@ async function verifyLocalFile(file) {
   let rejectChunk = null;
   let resolveDone = null;
   let rejectDone = null;
+  let workerFailure = null;
 
   worker.onmessage = event => {
     const message = event.data || {};
@@ -436,6 +444,7 @@ async function verifyLocalFile(file) {
 
   worker.onerror = () => {
     const error = new Error('اجرای پردازشگر هش با خطا روبه‌رو شد.');
+    workerFailure = error;
     if (rejectChunk) rejectChunk(error);
     if (rejectDone) rejectDone(error);
   };
@@ -448,6 +457,7 @@ async function verifyLocalFile(file) {
       if (run.cancelled) return;
       const buffer = await file.slice(offset, Math.min(offset + chunkSize, file.size)).arrayBuffer();
       if (run.cancelled) return;
+      if (workerFailure) throw workerFailure;
 
       const acknowledged = new Promise((resolve, reject) => {
         resolveChunk = resolve;
@@ -474,9 +484,11 @@ async function verifyLocalFile(file) {
     if (!run.cancelled) showIntegrityStatus(error.message || 'خواندن فایل ممکن نشد.');
   } finally {
     worker.terminate();
-    if (activeIntegrity === run) activeIntegrity = null;
-    integrityProgress.hidden = true;
-    integrityCancel.disabled = false;
+    if (activeIntegrity === run) {
+      activeIntegrity = null;
+      integrityProgress.hidden = true;
+      integrityCancel.disabled = false;
+    }
   }
 }
 
