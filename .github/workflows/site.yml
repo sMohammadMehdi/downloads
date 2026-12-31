@@ -9,8 +9,6 @@ on:
     - cron: '17 3 * * *'   # refresh download counts daily
 
 jobs:
-  # release events run on a tag, which the github-pages environment rejects,
-  # so re-run this workflow on main instead
   relay:
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
@@ -43,6 +41,8 @@ jobs:
           mkdir _site
           cp index.html _site/
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not)' | jq -s . > _site/releases.json
+          python3 -m unittest discover -s tests -p 'test_*.py'
+          python3 scripts/generate_site.py _site/releases.json _site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
