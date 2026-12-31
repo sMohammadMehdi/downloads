@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="دانلود برنامه‌ها و فایل‌ها، رایگان و مستقیم">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
 <title>دانلودها</title>
 <style>
 :root{color-scheme:light dark;--bg:#f5f4ef;--surface:#fff;--surface-2:#f0efe9;--ink:#20221f;--muted:#777a72;--line:#e4e3db;--accent:#5d6045;--accent-2:#a9ad85;--on-accent:#fff;--shadow:0 24px 70px rgba(37,39,29,.09)}
@@ -72,6 +73,8 @@ summary{cursor:pointer;color:var(--muted);font-size:.85rem;font-weight:650}
 .state h2{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.035em}
 .state p{max-width:32rem;margin:8px auto 0;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:22px 0 30px;text-align:center;color:var(--muted);font-size:.8rem}
+.offline-status{margin:0 0 18px;color:var(--muted);font-size:.78rem}
+.offline-status[data-mode="offline"]{color:var(--accent);font-weight:700}
 footer a{margin-inline-start:8px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:760px){.wrap{width:min(100% - 36px,600px)}header{padding-top:48px}.hero{grid-template-columns:1fr;gap:16px}.hero-copy{text-align:center}.eyebrow{justify-content:center}.lead{margin-inline:auto}.hero-note{justify-content:center;margin-top:20px}.art{min-height:210px;max-height:260px}.art svg{width:min(88%,340px)}.section-head{align-items:stretch;flex-direction:column;gap:12px}#q{width:100%}}
@@ -128,6 +131,7 @@ footer a{margin-inline-start:8px}
     <div><h2>فهرست دانلودها</h2><p>آخرین نسخه‌ها و فایل‌های در دسترس</p></div>
     <input id="q" type="search" placeholder="جست‌وجو در برنامه‌ها..." aria-label="جست‌وجو" hidden>
   </div>
+  <p id="offline-status" class="offline-status" role="status" aria-live="polite">در حال بررسی وضعیت اتصال…</p>
   <div id="list" aria-live="polite"></div>
 </main>
 <footer><div class="wrap">ساخته‌شده با دقت؛ میزبانی روی GitHub <span id="repo"></span></div></footer>
@@ -274,14 +278,61 @@ function render(data) {
     none.hidden = items.some(i => !i.node.hidden);
   };
 }
-state('در حال بارگذاری…', '');
-fetch('releases.json', { cache: 'no-cache' })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(render)
-  .catch(() => {
-    const s = state('فهرست بارگذاری نشد', 'کمی بعد دوباره امتحان کن.');
+function offlineDate(value) {
+  const time = Number(value);
+  return Number.isFinite(time) && time > 0 ? new Date(time).toLocaleString('fa-IR') : '';
+}
+function setOfflineStatus(timestamp, source) {
+  const status = $('offline-status');
+  const date = offlineDate(timestamp);
+  if (source === 'cache') {
+    status.dataset.mode = 'offline';
+    status.textContent = 'اینترنت در دسترس نیست؛ فهرست ذخیره‌شده در ' + (date || 'زمان نامشخص') + ' نمایش داده می‌شود.';
+  } else if (date) {
+    status.dataset.mode = 'online';
+    status.textContent = 'فهرست از اینترنت دریافت شد؛ آخرین ذخیره‌سازی: ' + date;
+  } else {
+    status.dataset.mode = 'online';
+    status.textContent = 'فهرست از اینترنت دریافت شد؛ برای استفاده‌ی آفلاین، این صفحه را پس از بارگذاری دوباره باز کن.';
+  }
+}
+async function prepareOffline() {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  try {
+    await navigator.serviceWorker.register('sw.js', { scope: './' });
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise(resolve => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          navigator.serviceWorker.removeEventListener('controllerchange', finish);
+          resolve();
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', finish);
+        setTimeout(finish, 2500);
+      });
+    }
+  } catch { /* Offline support is an enhancement; online loading must still work. */ }
+}
+async function loadReleases() {
+  state('در حال بارگذاری…', '');
+  await prepareOffline();
+  try {
+    const response = await fetch('releases.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    render(data);
+    setOfflineStatus(response.headers.get('X-Offline-Cached-At'), response.headers.get('X-Offline-Source'));
+  } catch {
+    const s = state('فهرست بارگذاری نشد', 'هنوز نسخه‌ی ذخیره‌شده‌ای برای نمایش آفلاین وجود ندارد؛ پس از اتصال دوباره تلاش کن.');
+    $('offline-status').dataset.mode = 'offline';
+    $('offline-status').textContent = 'دریافت فهرست ناموفق بود.';
     if (releasesUrl) { const a = el('a', 'دانلود از صفحه‌ی گیت‌هاب'); a.href = releasesUrl; s.append(a); }
-  });
+  }
+}
+loadReleases();
 </script>
 </body>
 </html>
